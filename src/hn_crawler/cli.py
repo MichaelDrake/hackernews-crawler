@@ -4,28 +4,14 @@ import argparse
 import sys
 from collections.abc import Callable, Sequence
 
-from hn_crawler.adapters.hacker_news.client import HackerNewsClient
-from hn_crawler.adapters.hacker_news.parser import HackerNewsParser
-from hn_crawler.adapters.hacker_news.source import HackerNewsSource
-from hn_crawler.adapters.sqlite.usage_repository import SqliteUsageRepository
 from hn_crawler.application.crawler_service import CrawlerService
 from hn_crawler.application.ports import SourceError
+from hn_crawler.bootstrap import build_service
 from hn_crawler.domain.filters import default_registry
 from hn_crawler.domain.models import Entry, UsageSummary
 from hn_crawler.domain.text import count_words
 
-DATABASE_PATH = "usage.db"
-
 ServiceFactory = Callable[[], CrawlerService]
-
-
-def build_service() -> CrawlerService:
-    """Create the real adapters and plug them into the service."""
-    return CrawlerService(
-        source=HackerNewsSource(HackerNewsClient(), HackerNewsParser()),
-        repository=SqliteUsageRepository(DATABASE_PATH),
-        registry=default_registry(),
-    )
 
 
 def build_parser() -> argparse.ArgumentParser:

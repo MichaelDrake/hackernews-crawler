@@ -44,6 +44,22 @@ sqlite3 -header -column usage.db "SELECT * FROM usage;"
 
 <img width="783" height="71" alt="image" src="https://github.com/user-attachments/assets/cec28789-10ea-42a3-870e-8fc8af6bcd3c" />
 
+## HTTP API
+
+The same service is also available as a JSON API (FastAPI):
+
+```bash
+uv run uvicorn hn_crawler.api:app --reload
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /filters` | available filter names |
+| `GET /entries?filter=long_title_filter` | filtered entries (`404` unknown filter, `502` Hacker News unreachable) |
+| `GET /stats` | usage summary |
+
+Interactive docs at http://localhost:8000/docs. The database path can be changed with `HN_CRAWLER_DB_PATH` (default `usage.db`).
+
 ## Architecture
 
 The project uses a **hexagonal architecture** (ports and adapters). The business rules don't know about HTTP, HTML or SQLite. They talk to the outside world through two ports, which adapters implement.
