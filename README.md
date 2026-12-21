@@ -14,7 +14,7 @@ Only space-separated words count, and symbols are ignored: `This is - a self-exp
 - Python 3.12+
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-Dependencies: `httpx` (HTTP) and `beautifulsoup4` (HTML parsing). Dev tools: `pytest`, `ruff`, `mypy`. SQLite comes with Python.
+Dependencies: `httpx` (HTTP), `beautifulsoup4` (HTML parsing), `fastapi` (API) and `boto3` (DynamoDB). Dev tools: `pytest`, `ruff`, `mypy`, `uvicorn`, `moto`. SQLite comes with Python.
 
 ## Install and run
 
@@ -44,6 +44,26 @@ sqlite3 -header -column usage.db "SELECT * FROM usage;"
 
 <img width="783" height="71" alt="image" src="https://github.com/user-attachments/assets/cec28789-10ea-42a3-870e-8fc8af6bcd3c" />
 
+## DynamoDB storage
+
+Usage data can be stored in AWS DynamoDB instead of SQLite. The item has the same fields as the SQLite row, plus a generated `id`.
+
+1. Create the table once (AWS Console → DynamoDB → Create table): name `hn-crawler-usage`, partition key `id` (String), default settings (on-demand).
+2. Run with DynamoDB selected. Credentials and region come from the usual AWS settings (`AWS_PROFILE`, `~/.aws/credentials`, `AWS_REGION`):
+
+```bash
+HN_CRAWLER_STORAGE=dynamodb AWS_REGION=us-east-1 uv run hn-crawler long_title_filter
+HN_CRAWLER_STORAGE=dynamodb AWS_REGION=us-east-1 uv run uvicorn hn_crawler.api:app --reload
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HN_CRAWLER_STORAGE` | `sqlite` | `sqlite` or `dynamodb` |
+| `HN_CRAWLER_DB_PATH` | `usage.db` | SQLite file |
+| `HN_CRAWLER_DYNAMODB_TABLE` | `hn-crawler-usage` | DynamoDB table name |
+
+`--stats` / `GET /stats` scan the whole table, which is fine for small volumes.
+
 ## HTTP API
 
 The same service is also available as a JSON API (FastAPI):
@@ -71,7 +91,7 @@ The project uses a **hexagonal architecture** (ports and adapters). The business
 |---|---|
 | `domain/` | `Entry`, word counting, filters |
 | `application/` | Ports and `CrawlerService` |
-| `adapters/` | Hacker News scraper and SQLite repository |
+| `adapters/` | Hacker News scraper, SQLite and DynamoDB repositories |
 | `cli.py` | Command line; |
 
 **Patterns:** Template Method (`EntryFilter.apply`), Strategy (each filter), Registry (`FilterRegistry`), Repository (SQLite), dependency injection (`CrawlerService`).
