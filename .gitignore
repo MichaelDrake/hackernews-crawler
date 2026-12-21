@@ -6,3 +6,6 @@ htmlcov/
 .DS_Store
 _pycache__/
 *.py[oc]
+# lambda build
+build/
+dist/

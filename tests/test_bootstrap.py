@@ -13,9 +13,7 @@ def test_sqlite_is_used_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert isinstance(bootstrap.build_repository(), SqliteUsageRepository)
 
 
-def test_dynamodb_can_be_selected(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
-
+def test_dynamodb_can_be_selected() -> None:
     assert isinstance(bootstrap.build_repository("dynamodb"), DynamoDbUsageRepository)
 
 

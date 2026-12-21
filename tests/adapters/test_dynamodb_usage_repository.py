@@ -16,10 +16,8 @@ TABLE = "hn-crawler-usage"
 
 
 @pytest.fixture
-def dynamodb(monkeypatch: pytest.MonkeyPatch) -> Iterator["DynamoDBServiceResource"]:
+def dynamodb() -> Iterator["DynamoDBServiceResource"]:
     """An in-memory DynamoDB (moto) with the usage table already created."""
-    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
-    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
     with mock_aws():
         resource = boto3.resource("dynamodb", region_name="us-east-1")
         resource.create_table(
