@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from hn_crawler.application.crawler_service import CrawlerService
@@ -14,6 +15,7 @@ from hn_crawler.domain.models import Entry, UsageSummary
 from hn_crawler.domain.text import count_words
 
 ServiceFactory = Callable[[], CrawlerService]
+
 
 class EntryResponse(BaseModel):
     number: int
@@ -52,7 +54,8 @@ class StatsResponse(BaseModel):
 def create_app(service_factory: ServiceFactory = build_service) -> FastAPI:
     """Build the app. A new service per request keeps SQLite connections on one thread."""
     app = FastAPI(title="Hacker News Crawler")
-    Service = Annotated[CrawlerService, Depends(service_factory)]
+    # Open to any origin while testing; restrict to the frontend's domain before deploying.
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
 
     @app.get("/filters")
     def list_filters() -> list[str]:
@@ -60,7 +63,8 @@ def create_app(service_factory: ServiceFactory = build_service) -> FastAPI:
 
     @app.get("/entries")
     def get_entries(
-        service: Service, filter_name: Annotated[str, Query(alias="filter")]
+        service: Annotated[CrawlerService, Depends(service_factory)],
+        filter_name: Annotated[str, Query(alias="filter")],
     ) -> list[EntryResponse]:
         try:
             entries = service.run(filter_name)
@@ -71,7 +75,7 @@ def create_app(service_factory: ServiceFactory = build_service) -> FastAPI:
         return [EntryResponse.from_entry(entry) for entry in entries]
 
     @app.get("/stats")
-    def get_stats(service: Service) -> StatsResponse:
+    def get_stats(service: Annotated[CrawlerService, Depends(service_factory)]) -> StatsResponse:
         return StatsResponse.from_summary(service.usage_summary())
 
     return app

@@ -108,3 +108,19 @@ def test_stats_returns_usage_summary() -> None:
         "error_count": 1,
         "average_duration_ms": 1.5,
     }
+
+
+def test_cors_allows_any_origin() -> None:
+    response = make_client().get("/filters", headers={"Origin": "http://localhost:5173"})
+
+    assert response.headers["access-control-allow-origin"] == "*"
+
+
+def test_cors_preflight_allows_get() -> None:
+    response = make_client().options(
+        "/entries",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "*"
