@@ -9,6 +9,20 @@ Command-line crawler that scrapes the first 30 entries of [Hacker News](https://
 
 Only space-separated words count, and symbols are ignored: `This is - a self-explained example` has 5 words.
 
+## Live demo
+
+| | URL |
+|---|---|
+| Frontend (React + Vite on GitHub Pages, [repo](https://github.com/MichaelDrake/hackernews-web)) | https://michaeldrake.github.io/hackernews-web/ |
+| API (AWS Lambda + API Gateway, `us-east-1`) | https://bkw0mbwx49.execute-api.us-east-1.amazonaws.com |
+
+Try the API directly:
+
+- [`/filters`](https://bkw0mbwx49.execute-api.us-east-1.amazonaws.com/filters)
+- [`/entries?filter=long_title_filter`](https://bkw0mbwx49.execute-api.us-east-1.amazonaws.com/entries?filter=long_title_filter)
+- [`/stats`](https://bkw0mbwx49.execute-api.us-east-1.amazonaws.com/stats)
+- [`/docs`](https://bkw0mbwx49.execute-api.us-east-1.amazonaws.com/docs) (interactive docs)
+
 ## Requirements
 
 - Python 3.12+
